@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Roots, Health &amp; Wealth">
-<meta property="og:description" content="Five quick quizzes on Black culture, Black liberation, Black financial knowledge, Black health and Black entertainment. Think you can get a perfect score?">
+<meta property="og:description" content="Quick quizzes on Black culture, Black liberation, Black financial knowledge, Black health and Black entertainment, plus a just-for-fun brain quiz. Think you can get a perfect score?">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}button,a{-webkit-tap-highlight-color:transparent}</style>
 <title>Roots, Health &amp; Wealth</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -14,7 +14,7 @@
 /* Layout: one reading column. Home = three quiz tiles; quiz = one question card at a time with a reveal panel. Each quiz has its own color. */
 :root{
   --bg:#F5F2EE; --surface:#FFFFFF; --ink:#1E1A17; --muted:#6B625B; --line:#E4DDD5;
-  --red:#B23A2E; --green:#2D6A45; --gold:#9A6A0C; --blue:#1F5F8B; --purple:#6B3FA0;
+  --red:#B23A2E; --green:#2D6A45; --gold:#9A6A0C; --blue:#1F5F8B; --purple:#6B3FA0; --teal:#0F6B70;
   --good:#2D6A45; --good-soft:#DCEFE3; --bad:#B23A2E; --bad-soft:#F6DEDA;
   --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
   --body:"Source Serif 4",Georgia,serif;
@@ -23,11 +23,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#141210; --surface:#1F1B18; --ink:#F3EEE8; --muted:#A99F96; --line:#36302B;
-  --red:#F07A6B; --green:#6CC892; --gold:#E3B04B; --blue:#7DB8E3; --purple:#C3A3F0;
+  --red:#F07A6B; --green:#6CC892; --gold:#E3B04B; --blue:#7DB8E3; --purple:#C3A3F0; --teal:#5FC9CF;
   --good:#6CC892; --good-soft:#18301F; --bad:#F07A6B; --bad-soft:#3A1D19; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141210; --surface:#1F1B18; --ink:#F3EEE8; --muted:#A99F96; --line:#36302B;
-  --red:#F07A6B; --green:#6CC892; --gold:#E3B04B; --blue:#7DB8E3; --purple:#C3A3F0;
+  --red:#F07A6B; --green:#6CC892; --gold:#E3B04B; --blue:#7DB8E3; --purple:#C3A3F0; --teal:#5FC9CF;
   --good:#6CC892; --good-soft:#18301F; --bad:#F07A6B; --bad-soft:#3A1D19; color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
@@ -79,6 +79,10 @@ button.choice.dim{opacity:.55}
 .chip{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none}
 .chip:hover{border-color:var(--ink)}
 .chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lean{display:flex;justify-content:space-between;gap:12px;font-family:var(--display);font-weight:800;font-size:24px}
+.leanbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--red)}.leanbar i{background:var(--blue)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted)}
+.card h3{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 6px}.card ul{margin:0;padding-left:1.1em}.card a{color:inherit}
 .copied{font-family:var(--mono);font-size:12px;color:var(--good);align-self:center}
 </style>
 
@@ -438,7 +442,7 @@ function home(){
   setAccent(null); app.innerHTML="";
   const h=el("header");
   h.innerHTML=`<div class="stripe"><i></i><i></i><i></i></div><h1>Roots, Health &amp; Wealth</h1>`;
-  h.appendChild(el("p","dek","Five quizzes on Black culture, liberation, money, health and entertainment. Pick one, answer as you go, and send a quiz to a friend to see who scores higher."));
+  h.appendChild(el("p","dek","Five quizzes on Black culture, liberation, money, health and entertainment. Pick one, answer as you go, and send a quiz to a friend to see who scores higher. There's a just-for-fun brain quiz too."));
   app.appendChild(h);
   const tiles=el("div","tiles"); const best=getBest();
   TOPICS.forEach(t=>{
@@ -455,6 +459,8 @@ function home(){
     }
     tiles.appendChild(wrap);
   });
+  const bt=el("a","tile"); bt.href="#brain"; bt.style.setProperty("--c","var(--teal)");
+  bt.append(el("h2",null,BRAIN.title),el("p",null,BRAIN.dek),el("span","count",`${BRAIN.qs.length} questions`)); tiles.appendChild(bt);
   app.appendChild(tiles);
   app.appendChild(shareRow(`Test what you know about Black culture, liberation, money, health and entertainment. Five quick quizzes: ${linkFor()}`,"Copy link to text a friend","share-home"));
 }
@@ -510,7 +516,76 @@ function runQuiz(id){
   render();
 }
 
-function route(){const id=location.hash.replace("#","");if(QUIZZES[id])runQuiz(id);else home();window.scrollTo(0,0)}
+// Just-for-fun quiz with no right answers. Lives at #brain.
+// Each question: [area, question, left-brained answer, right-brained answer, 1 to show the right-brained answer first]
+const BRAIN={title:"The Mind",kicker:"Just for fun",dek:"Are you left-brained or right-brained? See which way your thinking leans.",
+  areas:[["Making decisions","Logic","Instinct"],["Getting organized","Structure","Flow"],["Expressing ideas","Words","Images"],["Seeing the picture","Details","Big picture"]],
+  qs:[
+[0,'You have a big decision to make. What do you do first?','List the pros and cons','Check how each choice feels',0],
+[1,'A free Saturday opens up. What happens?','I see where the day takes me','I make a plan for it',1],
+[2,'Someone gives you directions. What helps most?','Written turn-by-turn steps','A map or landmarks I can picture',0],
+[3,'You walk out of a great movie. What do you talk about?','The mood and what it all meant','The plot, and any holes in it',1],
+[0,'A friend makes a bold claim. What is your first reaction?','I want to see the proof','I get a gut read on whether it rings true',0],
+[1,'How does your desk or workspace usually look?','Creative chaos, but I know where things are','Everything has its place',1],
+[2,'You need to explain a tricky idea. What do you reach for?','A clear, step-by-step explanation','A sketch, story or comparison',0],
+[3,'You open a new gadget. What do you do?','Start pressing buttons','Read the instructions',1],
+[0,'A problem has you stuck. How do you usually break through?','Work through it one piece at a time','Step away until the answer pops up',0],
+[1,'How do you handle a deadline?','A burst of energy near the end','Steady progress on a schedule',1],
+[2,'You meet someone new. What sticks with you?','Their name and what they said','Their face and their energy',0],
+[3,'You start a big project. What do you want first?','The vision of the finished thing','The list of tasks',1]],
+  results:{
+    left:{name:"The Blueprint",line:"You bring order to messy problems. You like evidence, clear steps and getting the details right.",
+      excel:["Analysis and troubleshooting","Planning and follow-through","Writing, research and precise explanation"],work:["Engineering, IT and security","Finance, law and accounting","Science, operations and project management"],
+      watch:["You can over-plan or wait for perfect information","Try sketching the idea before you list the steps","Pair up with someone who thinks out loud in big ideas"]},
+    both:{name:"The Remix",line:"You switch between logic and imagination depending on what the moment needs.",
+      excel:["Translating between technical and creative people","Turning a big idea into a workable plan","Adapting when the situation changes"],work:["Leadership and product work","Teaching, medicine and architecture","Entrepreneurship and marketing"],
+      watch:["Seeing both sides can slow your decisions","Decide up front if a task needs ideas or order","Set a time limit when you are weighing options"]},
+    right:{name:"The Freestyle",line:"You connect ideas other people keep separate. You read the room, picture the whole and trust your instincts.",
+      excel:["Original ideas and storytelling","Reading people and moods","Spotting patterns and possibilities"],work:["Design, music, film and writing","Counseling, teaching and coaching","Marketing, branding and startups"],
+      watch:["Details and deadlines can slip","Turn each big idea into three next steps","Pair up with someone who loves a checklist"]}},
+  styles:[["Left-brained style",["Works step by step, in order","Trusts facts, numbers and proof","Thinks in words and lists","Notices details and errors","Likes a plan and a deadline"]],
+    ["Right-brained style",["Jumps between ideas and connects them","Trusts instinct and feel","Thinks in pictures and stories","Sees the whole before the parts","Likes room to improvise"]]]};
+BRAIN.qs.forEach(q=>{if(q[4])[q[2],q[3]]=[q[3],q[2]]});
+function runBrain(){
+  setAccent("--teal"); app.innerHTML=""; let i=0,ans=[]; const n=BRAIN.qs.length;
+  const back=el("a","back","← All quizzes"); back.href="#";
+  const h=el("header"); h.append(el("div","kicker",BRAIN.kicker),el("h1",null,BRAIN.title),el("p","dek",BRAIN.dek));
+  const prog=el("div","progress"); prog.setAttribute("aria-hidden","true");
+  const stage=el("main"); stage.setAttribute("aria-live","polite");
+  const note=el("p","note"); note.innerHTML='For fun, not a real brain test. A University of Utah study of 1,011 brain scans found no evidence that people have a stronger left or right side overall. Everyone uses both. <a href="https://uofuhealth.utah.edu/newsroom/news/2013/no-evidence-right-brained-vs-left-brained" style="color:inherit">Read about the study</a>.';
+  app.append(back,h,shareRow(`Are you left-brained or right-brained? Take the quiz: ${linkFor("brain")}`,"Copy quiz link","brain-share"),prog,stage,note);
+  const list=(t,a)=>{const d=el("div"),u=el("ul");a.forEach(x=>u.appendChild(el("li",null,x)));d.append(el("h3",null,t),u);return d};
+  const bar=(l)=>{const b=el("div","leanbar"),f=el("i");b.setAttribute("aria-hidden","true");f.style.width=l+"%";b.appendChild(f);return b};
+  const pct=v=>Math.round(v.reduce((x,y)=>x+y,0)/v.length*100);
+  function render(){
+    prog.innerHTML=""; BRAIN.qs.forEach((_,k)=>prog.appendChild(el("span",k<=i?"now":"")));
+    stage.innerHTML=""; if(i>=n) return finish();
+    const q=BRAIN.qs[i], card=el("section","card"), box=el("div","choices");
+    const opts=[[1,q[2]],[0,q[3]]]; if(q[4])opts.reverse(); opts.push([.5,"Honestly, a bit of both"]);
+    const title=el("h2","q",q[1]); title.tabIndex=-1; title.style.outline="0";
+    opts.forEach(([v,t],k)=>{const b=el("button","choice",t);b.id=`brain-q${i}-c${k}`;b.onclick=()=>{ans[i]=v;i++;render();stage.querySelector("[tabindex]").focus({preventScroll:true})};box.appendChild(b)});
+    card.append(el("div","qnum",`Question ${i+1} of ${n}`),title,box);
+    if(i){const p=el("button","btn ghost","Back");p.id="brain-back";p.style.alignSelf="flex-start";p.onclick=()=>{i--;render()};card.appendChild(p)}
+    stage.appendChild(card);
+  }
+  function finish(){
+    const L=pct(ans),R=100-L,m=Math.max(L,R),k=m<58?"both":L>R?"left":"right",r=BRAIN.results[k];
+    const lean=k==="both"?"You use both sides evenly":(m>=75?"You're strongly ":"You lean ")+k+"-brained";
+    const c=el("section","card"),ends=el("div","lean"),t=el("div","rank",r.name); t.tabIndex=-1; t.style.outline="0";
+    ends.append(el("span",null,L+"% left"),el("span",null,R+"% right"));
+    c.append(el("div","qnum",lean),t,el("p","explain",r.line),ends,bar(L),list("What you may excel at",r.excel),list("Work that can suit you",r.work),list("What to watch for",r.watch));
+    const row=el("div","row"),again=el("button","btn","Take it again"),more=el("a","btn ghost","Other quizzes"); again.id="brain-again"; more.href="#";
+    again.onclick=()=>{i=0;ans=[];render();window.scrollTo(0,0)}; row.append(again,more);
+    c.append(row,shareRow(`I'm "${r.name}": ${L}% left-brained, ${R}% right-brained. Which way do you lean? ${linkFor("brain")}`,"Copy my result","brain-copy"));
+    const d=el("section","card"); d.appendChild(el("h2","q","Where you lean"));
+    BRAIN.areas.forEach(([a,l,rt],j)=>{const p=pct(ans.filter((_,x)=>BRAIN.qs[x][0]===j)),w=el("div"),e=el("div","ends");e.append(el("span",null,`${l} ${p}%`),el("span",null,`${rt} ${100-p}%`));w.append(el("h3",null,a),bar(p),e);d.appendChild(w)});
+    const s=el("section","card"); s.appendChild(el("h2","q","The difference between the two")); BRAIN.styles.forEach(x=>s.appendChild(list(x[0],x[1])));
+    stage.append(c,d,s); stage.style.cssText="display:flex;flex-direction:column;gap:16px"; window.scrollTo(0,0);
+  }
+  render();
+}
+
+function route(){const id=location.hash.replace("#","");if(id==="brain")runBrain();else if(QUIZZES[id])runQuiz(id);else home();window.scrollTo(0,0)}
 window.addEventListener("hashchange",route); route();
 </script>
 </body>
